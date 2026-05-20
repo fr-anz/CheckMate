@@ -1,0 +1,354 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CheckMate</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      padding: 0;
+      width: 360px;
+      background: white;
+      overflow: hidden;
+    }
+    
+    .popup-header {
+      background: linear-gradient(135deg, #50a8b9 0%, #1F7A8C 100%);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      color: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .popup-header .logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+    
+    .popup-header .header-text {
+      flex: 1;
+      text-align: left;
+    }
+    
+    .popup-header h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .popup-header .tagline {
+      font-size: 10.5px;
+      opacity: 0.95;
+      margin-top: 2px;
+      font-weight: 400;
+      letter-spacing: 0.2px;
+    }
+    
+    .popup-content {
+      padding: 16px 20px;
+      background: white;
+    }
+    
+    #user-info {
+      margin-bottom: 12px;
+    }
+    
+    .user-card {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      border: 1px solid rgba(80, 168, 185, 0.1);
+    }
+    
+    .user-card strong {
+      color: #1F7A8C;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .logout-btn {
+      padding: 6px 14px;
+      background: linear-gradient(135deg, #50a8b9 0%, #1F7A8C 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .logout-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(80, 168, 185, 0.4);
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    textarea {
+      width: 100%;
+      height: 80px;
+      padding: 10px;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: #fafafa;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #50a8b9;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(80, 168, 185, 0.1);
+    }
+    
+    button#check {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      background: linear-gradient(135deg, #50a8b9 0%, #1F7A8C 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(80, 168, 185, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button#check::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    button#check:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    button#check:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(80, 168, 185, 0.4);
+    }
+    
+    button#check:active {
+      transform: translateY(0);
+    }
+    
+    #result {
+      margin-top: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, #f9fafb 0%, #f0f2f5 100%);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #e8e8e8;
+      line-height: 1.6;
+    }
+    
+    hr {
+      margin: 14px 0;
+      border: none;
+      border-top: 1px solid #e8e8e8;
+    }
+    
+    .settings-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #50a8b9;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+    
+    .settings-link:hover {
+      background: #f0f9fb;
+      color: #1F7A8C;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: #f5f5f5;
+      padding: 4px;
+      border-radius: 8px;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 8px;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #666;
+    }
+    
+    .tab.active {
+      background: white;
+      color: #1F7A8C;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .history-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .history-item {
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border-left: 3px solid #50a8b9;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .history-item:hover {
+      background: #f0f7f9;
+      transform: translateX(2px);
+    }
+    
+    .history-item-verdict {
+      font-weight: 700;
+      font-size: 12px;
+      color: #1F7A8C;
+      margin-bottom: 4px;
+    }
+    
+    .history-item-content {
+      font-size: 11px;
+      color: #666;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    
+    .history-item-time {
+      font-size: 10px;
+      color: #999;
+    }
+    
+    .empty-history {
+      text-align: center;
+      padding: 30px 20px;
+      color: #999;
+      font-size: 12px;
+    }
+    
+    .empty-history-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="popup-header">
+    <img src="icons/logo.png" alt="CheckMate Logo" class="logo">
+    <div class="header-text">
+      <h3>CheckMate</h3>
+      <div class="tagline">Outsmarting fake news, one move at a time.</div>
+    </div>
+  </div>
+  
+  <div class="popup-content">
+    <!-- User info section (populated by JS) -->
+    <div id="user-info"></div>
+    
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="check">🔍 Check</button>
+      <button class="tab" data-tab="history">📜 History</button>
+    </div>
+    
+    <!-- Check Tab -->
+    <div id="check-tab" class="tab-content active">
+      <label for="input">Paste text or URL to check:</label>
+      <textarea id="input" placeholder="Paste post text or a link here..."></textarea>
+      <button id="check">🔍 Run Fact Check</button>
+      <div id="result"></div>
+    </div>
+    
+    <!-- History Tab -->
+    <div id="history-tab" class="tab-content">
+      <div id="history-list" class="history-list">
+        <!-- History items will be populated by JS -->
+      </div>
+    </div>
+    
+    <hr />
+    <a href="options.html" target="_blank" class="settings-link">⚙️ Settings</a>
+  </div>
+  <script src="api.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

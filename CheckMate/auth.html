@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CheckMate - Auth</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #50a8b9 0%, #1F7A8C 50%, #0d5c6e 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 15s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      top: -200px;
+      right: -200px;
+      animation: float 20s ease-in-out infinite;
+    }
+    
+    body::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      bottom: -150px;
+      left: -150px;
+      animation: float 15s ease-in-out infinite reverse;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(50px, 50px) rotate(180deg); }
+    }
+    
+    .auth-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25), 0 0 1px rgba(255, 255, 255, 0.5) inset;
+      width: 100%;
+      max-width: 440px;
+      overflow: visible;
+      animation: fadeInUp 0.6s ease;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .auth-header {
+      background: linear-gradient(135deg, #50a8b9 0%, #1F7A8C 100%);
+      color: white;
+      padding: 14px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px 24px 0 0;
+    }
+    
+    .auth-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.5; }
+      50% { transform: scale(1.5) rotate(180deg); opacity: 0.8; }
+    }
+    
+    .auth-header .logo-container {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+    
+    .auth-header .logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+    
+    .auth-header .header-text {
+      flex: 1;
+      text-align: left;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .auth-header h1 {
+      font-size: 22px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .auth-header p {
+      font-size: 11px;
+      opacity: 0.95;
+      font-weight: 400;
+      margin: 2px 0 0 0;
+      letter-spacing: 0.2px;
+    }
+    
+    .auth-tabs {
+      display: flex;
+      background: #f8f9fa;
+      padding: 4px;
+      margin: 12px 20px 0 20px;
+      border-radius: 10px;
+      position: relative;
+    }
+    
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: #666;
+      background: transparent;
+      border: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .auth-tab.active {
+      color: #1F7A8C;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .auth-form {
+      padding: 16px 30px 20px 30px;
+    }
+    
+    .form-group {
+      margin-bottom: 12px;
+      animation: fadeInUp 0.5s ease backwards;
+    }
+    
+    .form-group:nth-child(1) { animation-delay: 0.1s; }
+    .form-group:nth-child(2) { animation-delay: 0.2s; }
+    .form-group:nth-child(3) { animation-delay: 0.3s; }
+    .form-group:nth-child(4) { animation-delay: 0.4s; }
+    
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      font-size: 13px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: #fafafa;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #50a8b9;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(80, 168, 185, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    .form-group input::placeholder {
+      color: #aaa;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #50a8b9 0%, #1F7A8C 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(80, 168, 185, 0.3);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(80, 168, 185, 0.4);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .error-message {
+      background: linear-gradient(135deg, #fee 0%, #fdd 100%);
+      color: #c33;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      display: none;
+      border-left: 3px solid #c33;
+      animation: shake 0.5s ease;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    .error-message.show {
+      display: block;
+    }
+    
+    .success-message {
+      background: linear-gradient(135deg, #efe 0%, #dfd 100%);
+      color: #2a7d2a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      display: none;
+      border-left: 3px solid #3c3;
+      animation: fadeInUp 0.4s ease;
+    }
+    
+    .success-message.show {
+      display: block;
+    }
+    
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 14px 0;
+      color: #999;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    
+    .divider::before {
+      margin-right: 16px;
+    }
+    
+    .divider::after {
+      margin-left: 16px;
+    }
+    
+    .social-login {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      animation: fadeInUp 0.5s ease;
+    }
+    
+    .social-btn {
+      flex: 1;
+      padding: 9px;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #555;
+    }
+    
+    .social-btn:hover {
+      border-color: #50a8b9;
+      background: #f8fdff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(80, 168, 185, 0.15);
+    }
+    
+    .social-btn:active {
+      transform: translateY(0);
+    }
+    
+    .forgot-password {
+      text-align: right;
+      margin: 8px 0 14px 0;
+    }
+    
+    .forgot-password a {
+      color: #50a8b9;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .forgot-password a:hover {
+      color: #1F7A8C;
+      text-decoration: underline;
+    }
+    
+    .terms {
+      font-size: 10px;
+      color: #999;
+      text-align: center;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+    
+    .terms a {
+      color: #50a8b9;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .terms a:hover {
+      text-decoration: underline;
+    }
+    
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="logo-container">
+        <img src="icons/logo.png" alt="CheckMate Logo" class="logo">
+      </div>
+      <div class="header-text">
+        <h1>CheckMate</h1>
+        <p>Outsmarting fake news, one move at a time.</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Login</button>
+      <button class="auth-tab" data-tab="signup">Sign Up</button>
+    </div>
+
+    <!-- Login Form -->
+    <div class="auth-form" id="login-form">
+      <div class="error-message" id="login-error"></div>
+      <div class="success-message" id="login-success"></div>
+
+      <div class="social-login">
+        <button class="social-btn" id="google-login">
+          <svg width="18" height="18" viewBox="0 0 18 18">
+            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+            <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/>
+            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+          </svg>
+          Google
+        </button>
+      </div>
+
+      <div class="divider">or</div>
+
+      <form id="login-form-element">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required>
+        </div>
+        <div class="forgot-password">
+          <a href="#" id="forgot-password-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" id="login-btn">Login</button>
+      </form>
+
+      <div class="terms">
+        By logging in, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="auth-form hide" id="signup-form">
+      <div class="error-message" id="signup-error"></div>
+      <div class="success-message" id="signup-success"></div>
+
+      <div class="social-login">
+        <button class="social-btn" id="google-signup">
+          <svg width="18" height="18" viewBox="0 0 18 18">
+            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+            <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/>
+            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+          </svg>
+          Google
+        </button>
+      </div>
+
+      <div class="divider">or</div>
+
+      <form id="signup-form-element">
+        <div class="form-group">
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" placeholder="Must have: A-Z, a-z, 0-9 (min. 8 chars)" required minlength="8">
+          <div style="font-size: 11px; color: #666; margin-top: 4px;">
+            • At least 8 characters<br>
+            • One uppercase letter (A-Z)<br>
+            • One lowercase letter (a-z)<br>
+            • One number (0-9)
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-confirm-password">Confirm Password</label>
+          <input type="password" id="signup-confirm-password" placeholder="Confirm your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="signup-btn">Create Account</button>
+      </form>
+
+      <div class="terms">
+        By signing up, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

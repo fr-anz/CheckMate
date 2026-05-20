@@ -1,0 +1,29 @@
+# Core FastAPI packages
+fastapi
+uvicorn
+pydantic[email]
+pydantic-settings
+
+# Database
+sqlalchemy
+alembic
+
+# Authentication & Security
+python-jose[cryptography]
+bcrypt
+python-multipart
+
+# Environment & Config
+python-dotenv
+
+# Azure Services
+openai
+azure-ai-vision-imageanalysis
+azure-core
+
+# Utils
+python-dateutil
+requests
+pillow
+beautifulsoup4
+html5lib
